@@ -62,44 +62,44 @@ npm start       # http://localhost:3000
 
 ## Requisitos del sistema — Cumplimiento
 
-### ✅ Autenticación
+###  Autenticación
 - Login con email + contraseña (bcryptjs hash)
 - Sesiones con express-session (8 horas)
 - Dos roles: `ADMIN` y `VENDEDOR`
 - Guards `requireAuth` y `requireAdmin` en cada ruta
 
-### ✅ Gestión de productos (CRUD)
+###  Gestión de productos (CRUD)
 - **Crear:** formulario con código, nombre, precio, stock, laboratorio
 - **Leer:** listado con búsqueda por nombre/código/laboratorio
 - **Actualizar:** formulario de edición (solo ADMIN)
 - **Eliminar:** con protección si tiene ventas asociadas (solo ADMIN)
 
-### ✅ Registro de ventas
+###  Registro de ventas
 - Selección de producto + cantidad
 - Cálculo automático del total (precio × cantidad)
 - **Descuento automático de stock** al confirmar venta
 - Validación de stock disponible antes de procesar
 
-### ✅ Dashboard en tiempo real
+###  Dashboard en tiempo real
 - Ventas del día (conteo + monto)
 - Ingresos del mes
 - **Alerta de stock bajo (< 5 unidades)** con detalle por producto
 - Historial de las últimas 10 ventas
 
-### ✅ Persistencia — 3 tablas
+###  Persistencia — 3 tablas
 ```sql
 users    (id, username, email, password, role, created_at)
 products (id, code, name, price, stock, laboratory, created_at, updated_at)
 sales    (id, product_id, user_id, quantity, unit_price, total, created_at)
 ```
 
-### ✅ Calidad — ESLint
+###  Calidad — ESLint
 ```bash
 npm run lint
 # ✖ 0 problems
 ```
 
-### ✅ Cloud
+###  Cloud
 Desplegado en Render: [URL del despliegue]
 
 ## Refactorización — Commits de evidencia
