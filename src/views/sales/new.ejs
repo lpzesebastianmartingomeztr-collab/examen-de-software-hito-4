@@ -1,0 +1,88 @@
+<%# views/sales/new.ejs %>
+
+<div style="max-width:520px;">
+
+  <% if (locals.error) { %>
+  <div class="fb-alert danger" style="margin-bottom:20px;">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <%= error %>
+  </div>
+  <% } %>
+
+  <div class="fb-card">
+    <form action="/sales" method="POST" id="saleForm">
+
+      <div class="fb-form-group">
+        <label class="fb-label" for="product_id">Producto *</label>
+        <select id="product_id" class="fb-select" name="product_id" required>
+          <option value="">— Seleccionar producto —</option>
+          <% products.forEach(p => { %>
+          <option value="<%= p.id %>"
+                  data-price="<%= p.price %>"
+                  data-stock="<%= p.stock %>"
+                  <%= (formData.product_id == p.id) ? 'selected' : '' %>>
+            <%= p.name %> — Bs. <%= Number(p.price).toFixed(2) %> (stock: <%= p.stock %>)
+          </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="fb-form-group">
+        <label class="fb-label" for="quantity">Cantidad *</label>
+        <input id="quantity" class="fb-input" type="number" name="quantity"
+               min="1" value="<%= formData.quantity || 1 %>"
+               placeholder="1" required />
+        <div id="stockHint" class="fb-text-sm fb-text-muted" style="margin-top:4px;"></div>
+      </div>
+
+      <!-- Total preview -->
+      <div class="fb-card" style="background:var(--color-surface-2);border:none;padding:14px 18px;margin-bottom:20px;">
+        <div class="fb-flex-between">
+          <span class="fb-text-muted">Total estimado</span>
+          <span id="totalPreview" style="font-size:22px;font-weight:300;letter-spacing:-0.8px;">
+            Bs. 0.00
+          </span>
+        </div>
+      </div>
+
+      <div class="fb-flex fb-gap-2">
+        <button type="submit" class="fb-btn fb-btn-primary">
+          <i class="ti ti-receipt" aria-hidden="true"></i>
+          Registrar venta
+        </button>
+        <a href="/sales" class="fb-btn fb-btn-secondary">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+</div>
+
+<script>
+  const sel   = document.getElementById('product_id');
+  const qty   = document.getElementById('quantity');
+  const total = document.getElementById('totalPreview');
+  const hint  = document.getElementById('stockHint');
+
+  function updatePreview() {
+    const opt   = sel.options[sel.selectedIndex];
+    const price = parseFloat(opt.dataset.price) || 0;
+    const stock = parseInt(opt.dataset.stock)   || 0;
+    const q     = parseInt(qty.value)           || 0;
+
+    total.textContent = 'Bs. ' + (price * q).toFixed(2);
+
+    if (stock > 0) {
+      hint.textContent = `Disponible: ${stock} unidades`;
+      hint.style.color = stock < 5 ? 'var(--color-warning)' : 'var(--color-ink-3)';
+      qty.max = stock;
+    } else {
+      hint.textContent = '';
+      qty.removeAttribute('max');
+    }
+  }
+
+  sel.addEventListener('change', updatePreview);
+  qty.addEventListener('input',  updatePreview);
+  updatePreview();
+</script>

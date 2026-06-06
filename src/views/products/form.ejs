@@ -1,0 +1,71 @@
+<%# views/products/form.ejs %>
+<%# product = null (crear) o objeto (editar) %>
+
+<div style="max-width:560px;">
+
+  <% if (locals.error) { %>
+  <div class="fb-alert danger" style="margin-bottom:20px;">
+    <i class="ti ti-alert-circle" aria-hidden="true"></i>
+    <%= error %>
+  </div>
+  <% } %>
+
+  <div class="fb-card">
+    <form action="<%= product ? `/products/${product.id}/edit` : '/products' %>" method="POST">
+
+      <div class="fb-input-row">
+        <div class="fb-form-group">
+          <label class="fb-label" for="code">Código *</label>
+          <input id="code" class="fb-input fb-mono" type="text" name="code"
+                 value="<%= product ? product.code : '' %>"
+                 placeholder="PARA-001" required
+                 <%= product ? '' : '' %> />
+        </div>
+        <div class="fb-form-group">
+          <label class="fb-label" for="laboratory">Laboratorio</label>
+          <input id="laboratory" class="fb-input" type="text" name="laboratory"
+                 value="<%= product ? product.laboratory || '' : '' %>"
+                 placeholder="INTI, BAGO, COFAR…" />
+        </div>
+      </div>
+
+      <div class="fb-form-group">
+        <label class="fb-label" for="name">Nombre del producto *</label>
+        <input id="name" class="fb-input" type="text" name="name"
+               value="<%= product ? product.name : '' %>"
+               placeholder="Paracetamol 500mg" required />
+      </div>
+
+      <div class="fb-input-row">
+        <div class="fb-form-group">
+          <label class="fb-label" for="price">Precio (Bs.) *</label>
+          <input id="price" class="fb-input" type="number" name="price" step="0.01" min="0"
+                 value="<%= product ? product.price : '' %>"
+                 placeholder="5.50" required />
+        </div>
+        <div class="fb-form-group">
+          <label class="fb-label" for="stock">Stock inicial</label>
+          <input id="stock" class="fb-input" type="number" name="stock" min="0"
+                 value="<%= product ? product.stock : 0 %>"
+                 placeholder="0" />
+        </div>
+      </div>
+
+      <div class="fb-flex fb-gap-2" style="margin-top:8px;">
+        <button type="submit" class="fb-btn fb-btn-primary">
+          <i class="ti ti-<%= product ? 'device-floppy' : 'plus' %>" aria-hidden="true"></i>
+          <%= product ? 'Guardar cambios' : 'Crear producto' %>
+        </button>
+        <a href="/products" class="fb-btn fb-btn-secondary">Cancelar</a>
+      </div>
+
+    </form>
+  </div>
+
+  <% if (product) { %>
+  <p class="fb-text-sm fb-text-muted" style="margin-top:12px;">
+    Última actualización: <%= new Date(product.updated_at).toLocaleString('es-BO') %>
+  </p>
+  <% } %>
+
+</div>

@@ -1,0 +1,98 @@
+<%# views/products/index.ejs %>
+
+<% if (locals.flash) { %>
+<div class="fb-alert <%= flash.type %>">
+  <i class="ti ti-<%= flash.type === 'success' ? 'circle-check' : 'alert-circle' %>" aria-hidden="true"></i>
+  <%= flash.msg %>
+</div>
+<% } %>
+
+<div class="fb-flex-between" style="margin-bottom:20px;">
+  <form action="/products" method="GET" style="display:flex;gap:8px;flex:1;max-width:360px;">
+    <div style="position:relative;flex:1;">
+      <i class="ti ti-search" aria-hidden="true"
+         style="position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--color-ink-3);font-size:15px;pointer-events:none;"></i>
+      <input class="fb-input" type="text" name="q" value="<%= search %>"
+             placeholder="Buscar por nombre, código o laboratorio…"
+             style="padding-left:34px;" />
+    </div>
+    <button type="submit" class="fb-btn fb-btn-secondary">Buscar</button>
+    <% if (search) { %><a href="/products" class="fb-btn fb-btn-secondary">Limpiar</a><% } %>
+  </form>
+
+  <% if (locals.user && locals.user.role === 'ADMIN') { %>
+  <a href="/products/new" class="fb-btn fb-btn-primary" style="margin-left:12px;">
+    <i class="ti ti-plus" aria-hidden="true"></i> Nuevo producto
+  </a>
+  <% } %>
+</div>
+
+<div class="fb-section">
+  <div class="fb-section__head">
+    <h2>Productos (<%= products.length %>)</h2>
+  </div>
+
+  <% if (products.length > 0) { %>
+  <table class="fb-table">
+    <thead>
+      <tr>
+        <th>Código</th>
+        <th>Producto</th>
+        <th>Laboratorio</th>
+        <th>Precio</th>
+        <th>Stock</th>
+        <% if (locals.user && locals.user.role === 'ADMIN') { %><th>Acciones</th><% } %>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(p => { %>
+      <tr>
+        <td class="mono"><%= p.code %></td>
+        <td><strong><%= p.name %></strong></td>
+        <td class="muted"><%= p.laboratory || '—' %></td>
+        <td>
+          <span class="fb-badge accent">Bs. <%= Number(p.price).toFixed(2) %></span>
+        </td>
+        <td>
+          <% const stockPct = Math.min(100, Math.round((p.stock / 100) * 100));
+             const stockClass = p.stock < 5 ? 'low' : p.stock < 20 ? 'mid' : ''; %>
+          <div class="fb-stock">
+            <div class="fb-stock__bar">
+              <div class="fb-stock__fill <%= stockClass %>"
+                   style="width:<%= Math.max(2, stockPct) %>%"></div>
+            </div>
+            <span class="fb-stock__label" style="<%= p.stock < 5 ? 'color:var(--color-danger);' : '' %>">
+              <%= p.stock %>
+            </span>
+            <% if (p.stock < 5) { %>
+            <span class="fb-badge danger" style="padding:1px 6px;font-size:10px;">bajo</span>
+            <% } %>
+          </div>
+        </td>
+        <% if (locals.user && locals.user.role === 'ADMIN') { %>
+        <td>
+          <div class="fb-flex fb-gap-2">
+            <a href="/products/<%= p.id %>/edit"
+               class="fb-btn fb-btn-secondary fb-btn-sm" title="Editar">
+              <i class="ti ti-edit" aria-hidden="true"></i>
+            </a>
+            <form action="/products/<%= p.id %>/delete" method="POST"
+                  onsubmit="return confirm('¿Eliminar <%= p.name.replace(/'/g, "\\'") %>?')">
+              <button type="submit" class="fb-btn fb-btn-danger fb-btn-sm" title="Eliminar">
+                <i class="ti ti-trash" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </td>
+        <% } %>
+      </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  <% } else { %>
+  <div class="fb-empty">
+    <i class="ti ti-pill-off" aria-hidden="true"></i>
+    <p><%= search ? `Sin resultados para "${search}".` : 'No hay productos registrados.' %></p>
+  </div>
+  <% } %>
+</div>

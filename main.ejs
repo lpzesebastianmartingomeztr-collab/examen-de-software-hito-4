@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title + ' — ' : '' %>Farmabol</title>
+
+  <%# Tabler Icons %>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+  <%# Google Fonts %>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" />
+  <%# Design system %>
+  <link rel="stylesheet" href="/css/farmabol.css" />
+</head>
+<body>
+
+<div class="fb-layout">
+
+  <!-- ── Sidebar ── -->
+  <aside class="fb-sidebar" id="fbSidebar">
+
+    <div class="fb-sidebar__brand">
+      <div class="fb-sidebar__logo">
+        <!-- Cruz farmacéutica -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="2" width="6" height="20" rx="1"/>
+          <rect x="2" y="9" width="20" height="6" rx="1"/>
+        </svg>
+      </div>
+      <div>
+        <div class="fb-sidebar__name">Farmabol</div>
+        <div class="fb-sidebar__sub">12 sucursales</div>
+      </div>
+    </div>
+
+    <nav class="fb-sidebar__nav">
+
+      <div class="fb-nav-group">
+        <div class="fb-nav-label">Principal</div>
+        <a href="/dashboard" class="fb-nav-item <%= locals.page === 'dashboard' ? 'active' : '' %>">
+          <i class="ti ti-layout-dashboard" aria-hidden="true"></i>
+          Dashboard
+        </a>
+      </div>
+
+      <div class="fb-nav-group">
+        <div class="fb-nav-label">Gestión</div>
+        <a href="/products" class="fb-nav-item <%= locals.page === 'products' ? 'active' : '' %>">
+          <i class="ti ti-pill" aria-hidden="true"></i>
+          Productos
+        </a>
+        <a href="/sales" class="fb-nav-item <%= locals.page === 'sales' ? 'active' : '' %>">
+          <i class="ti ti-receipt" aria-hidden="true"></i>
+          Ventas
+        </a>
+        <% if (locals.user && locals.user.role === 'ADMIN') { %>
+        <a href="/sales/new" class="fb-nav-item <%= locals.page === 'sales-new' ? 'active' : '' %>">
+          <i class="ti ti-plus" aria-hidden="true"></i>
+          Nueva venta
+        </a>
+        <% } %>
+      </div>
+
+      <% if (locals.user && locals.user.role === 'ADMIN') { %>
+      <div class="fb-nav-group">
+        <div class="fb-nav-label">Administración</div>
+        <a href="/products/new" class="fb-nav-item <%= locals.page === 'products-new' ? 'active' : '' %>">
+          <i class="ti ti-package" aria-hidden="true"></i>
+          Nuevo producto
+        </a>
+      </div>
+      <% } %>
+
+    </nav>
+
+    <% if (locals.user) { %>
+    <div class="fb-sidebar__footer">
+      <div class="fb-user-card">
+        <div class="fb-avatar <%= locals.user.role === 'ADMIN' ? 'admin' : '' %>">
+          <%= locals.user.username ? locals.user.username.slice(0,2).toUpperCase() : 'U' %>
+        </div>
+        <div class="fb-user-info">
+          <div class="fb-user-name fb-truncate"><%= locals.user.username || locals.user.email %></div>
+          <div class="fb-user-role"><%= locals.user.role %></div>
+        </div>
+        <form action="/logout" method="POST" style="margin:0;">
+          <button type="submit" class="fb-logout-btn" title="Cerrar sesión">
+            <i class="ti ti-logout" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+    <% } %>
+
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="fb-main">
+
+    <!-- Topbar -->
+    <header class="fb-topbar">
+      <!-- Mobile hamburger -->
+      <button class="fb-btn fb-btn-secondary fb-btn-sm" id="fbMenuBtn" style="display:none; padding:6px 8px;" aria-label="Menú">
+        <i class="ti ti-menu-2"></i>
+      </button>
+      <h1 class="fb-topbar__title"><%= typeof title !== 'undefined' ? title : 'Farmabol' %></h1>
+      <% if (locals.user) { %>
+        <span class="fb-badge <%= locals.user.role === 'ADMIN' ? 'accent' : 'neutral' %>">
+          <%= locals.user.role %>
+        </span>
+      <% } %>
+    </header>
+
+    <!-- Content -->
+    <main class="fb-content">
+      <%- body %>
+    </main>
+
+  </div><!-- /fb-main -->
+
+</div><!-- /fb-layout -->
+
+<!-- Toast container -->
+<div id="fb-flash"></div>
+
+<script>
+  // Mobile sidebar toggle
+  const menuBtn = document.getElementById('fbMenuBtn');
+  const sidebar = document.getElementById('fbSidebar');
+  if (menuBtn) {
+    menuBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+  }
+  const mq = window.matchMedia('(max-width: 768px)');
+  function handleMq(e) {
+    if (menuBtn) menuBtn.style.display = e.matches ? 'inline-flex' : 'none';
+  }
+  mq.addEventListener('change', handleMq);
+  handleMq(mq);
+
+  // Flash toast helper — usage: fbToast('Venta registrada', 'success')
+  window.fbToast = function(msg, type = 'success') {
+    const el = document.createElement('div');
+    el.className = 'fb-toast ' + type;
+    el.innerHTML = `<i class="ti ti-${type === 'success' ? 'circle-check' : 'alert-circle'}"></i> ${msg}`;
+    document.getElementById('fb-flash').appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  };
+</script>
+</body>
+</html>

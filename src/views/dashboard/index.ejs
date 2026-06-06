@@ -1,0 +1,123 @@
+<%# views/dashboard/index.ejs %>
+
+<!-- Stat cards -->
+<div class="fb-stat-grid">
+  <div class="fb-card">
+    <div class="fb-card__title">Productos en catálogo</div>
+    <div class="fb-card__value"><%= totalProducts %><span>total</span></div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-package" style="font-size:12px;"></i> activos
+    </div>
+  </div>
+  <div class="fb-card">
+    <div class="fb-card__title">Ventas hoy</div>
+    <div class="fb-card__value"><%= todaySales %><span>transac.</span></div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-trending-up" style="font-size:12px;"></i> jornada actual
+    </div>
+  </div>
+  <div class="fb-card">
+    <div class="fb-card__title">Ingresos del mes</div>
+    <div class="fb-card__value">Bs. <%= Number(monthRevenue).toFixed(2) %></div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-coin" style="font-size:12px;"></i> mes en curso
+    </div>
+  </div>
+  <div class="fb-card">
+    <div class="fb-card__title">Stock crítico</div>
+    <div class="fb-card__value"><%= lowStockProducts.length %><span>productos</span></div>
+    <div class="fb-card__delta <%= lowStockProducts.length > 0 ? 'down' : 'up' %>">
+      <i class="ti ti-alert-triangle" style="font-size:12px;"></i>
+      <%= lowStockProducts.length > 0 ? 'requieren reposición' : 'todo en orden' %>
+    </div>
+  </div>
+</div>
+
+<!-- Alerta stock bajo -->
+<% if (lowStockProducts.length > 0) { %>
+<div class="fb-alert warning">
+  <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+  <div>
+    <strong><%= lowStockProducts.length %> producto<%= lowStockProducts.length > 1 ? 's' : '' %> con stock bajo (&lt;5 unidades):</strong>
+    <%= lowStockProducts.map(p => `${p.name} (${p.stock})`).join(' · ') %>
+  </div>
+</div>
+<% } %>
+
+<div style="display:grid;grid-template-columns:2fr 1fr;gap:20px;">
+
+  <!-- Ventas recientes -->
+  <div class="fb-section">
+    <div class="fb-section__head">
+      <h2>Ventas recientes</h2>
+      <a href="/sales" class="fb-btn fb-btn-secondary fb-btn-sm">
+        Ver todas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+    <% if (recentSales.length > 0) { %>
+    <table class="fb-table">
+      <thead>
+        <tr><th>#</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Fecha</th></tr>
+      </thead>
+      <tbody>
+        <% recentSales.forEach(s => { %>
+        <tr>
+          <td class="mono">#<%= s.id %></td>
+          <td><strong><%= s.product_name %></strong></td>
+          <td class="muted"><%= s.quantity %> u.</td>
+          <td><span class="fb-badge success">Bs. <%= Number(s.total).toFixed(2) %></span></td>
+          <td class="muted fb-text-sm"><%= new Date(s.created_at).toLocaleDateString('es-BO',{day:'2-digit',month:'short'}) %></td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <div class="fb-empty">
+      <i class="ti ti-receipt-off" aria-hidden="true"></i>
+      <p>Aún no hay ventas registradas.</p>
+    </div>
+    <% } %>
+  </div>
+
+  <!-- Stock crítico detalle -->
+  <div class="fb-section">
+    <div class="fb-section__head">
+      <h2>Stock bajo</h2>
+      <a href="/products" class="fb-btn fb-btn-secondary fb-btn-sm">
+        Gestionar <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+    <% if (lowStockProducts.length > 0) { %>
+    <table class="fb-table">
+      <thead>
+        <tr><th>Producto</th><th>Stock</th></tr>
+      </thead>
+      <tbody>
+        <% lowStockProducts.forEach(p => { %>
+        <tr>
+          <td>
+            <div style="font-size:13px;font-weight:500;"><%= p.name %></div>
+            <div class="fb-text-sm fb-text-muted mono"><%= p.code %></div>
+          </td>
+          <td>
+            <% const pct = Math.max(4, Math.round((p.stock/5)*100)); %>
+            <div class="fb-stock">
+              <div class="fb-stock__bar">
+                <div class="fb-stock__fill low" style="width:<%= pct %>%"></div>
+              </div>
+              <span class="fb-stock__label" style="color:var(--color-danger);"><%= p.stock %></span>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <div class="fb-empty" style="padding:32px 16px;">
+      <i class="ti ti-circle-check" aria-hidden="true" style="color:var(--color-primary);"></i>
+      <p>Sin alertas de stock.</p>
+    </div>
+    <% } %>
+  </div>
+
+</div>

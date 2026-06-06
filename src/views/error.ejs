@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error — Farmabol</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css" />
+  <link rel="stylesheet" href="/css/farmabol.css" />
+</head>
+<body>
+<div class="fb-login-page">
+  <div style="text-align:center;max-width:360px;">
+    <i class="ti ti-alert-hexagon" style="font-size:48px;color:var(--color-danger);margin-bottom:16px;display:block;"></i>
+    <h1 style="font-size:18px;font-weight:600;margin-bottom:8px;">Algo salió mal</h1>
+    <p class="fb-text-muted" style="margin-bottom:24px;"><%= message || 'Error desconocido.' %></p>
+    <a href="/" class="fb-btn fb-btn-primary" style="justify-content:center;">
+      <i class="ti ti-home" aria-hidden="true"></i> Volver al inicio
+    </a>
+  </div>
+</div>
+</body>
+</html>

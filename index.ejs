@@ -1,0 +1,116 @@
+<%# src/views/dashboard/index.ejs %>
+<%# Variables esperadas: totalProducts, totalSales, totalRevenue, lowStockProducts, recentSales %>
+
+<!-- Stat cards -->
+<div class="fb-stat-grid">
+
+  <div class="fb-card">
+    <div class="fb-card__title">Productos activos</div>
+    <div class="fb-card__value">
+      <%= typeof totalProducts !== 'undefined' ? totalProducts : '—' %>
+      <span>total</span>
+    </div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-package" style="font-size:13px;"></i>
+      en catálogo
+    </div>
+  </div>
+
+  <div class="fb-card">
+    <div class="fb-card__title">Ventas hoy</div>
+    <div class="fb-card__value">
+      <%= typeof todaySales !== 'undefined' ? todaySales : '—' %>
+      <span>transac.</span>
+    </div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-trending-up" style="font-size:13px;"></i>
+      jornada actual
+    </div>
+  </div>
+
+  <div class="fb-card">
+    <div class="fb-card__title">Ingresos del mes</div>
+    <div class="fb-card__value">
+      Bs. <%= typeof monthRevenue !== 'undefined' ? Number(monthRevenue).toFixed(2) : '—' %>
+    </div>
+    <div class="fb-card__delta up">
+      <i class="ti ti-coin" style="font-size:13px;"></i>
+      mes en curso
+    </div>
+  </div>
+
+  <div class="fb-card">
+    <div class="fb-card__title">Stock crítico</div>
+    <div class="fb-card__value">
+      <%= typeof lowStockProducts !== 'undefined' ? lowStockProducts.length : '—' %>
+      <span>productos</span>
+    </div>
+    <div class="fb-card__delta <%= typeof lowStockProducts !== 'undefined' && lowStockProducts.length > 0 ? 'down' : 'up' %>">
+      <i class="ti ti-alert-triangle" style="font-size:13px;"></i>
+      bajo mínimo
+    </div>
+  </div>
+
+</div>
+
+<!-- Stock crítico -->
+<% if (typeof lowStockProducts !== 'undefined' && lowStockProducts.length > 0) { %>
+<div class="fb-alert warning">
+  <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+  <div>
+    <strong><%= lowStockProducts.length %> productos con stock bajo.</strong>
+    Revisar reposición para:
+    <%= lowStockProducts.map(p => p.name).join(', ') %>.
+  </div>
+</div>
+<% } %>
+
+<div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+
+  <!-- Ventas recientes -->
+  <div class="fb-section" style="grid-column: span 2;">
+    <div class="fb-section__head">
+      <h2>Ventas recientes</h2>
+      <a href="/sales" class="fb-btn fb-btn-secondary fb-btn-sm">
+        Ver todas <i class="ti ti-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+
+    <% if (typeof recentSales !== 'undefined' && recentSales.length > 0) { %>
+    <table class="fb-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Producto</th>
+          <th>Cantidad</th>
+          <th>Total</th>
+          <th>Vendedor</th>
+          <th>Fecha</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentSales.forEach(sale => { %>
+        <tr>
+          <td class="mono">#<%= sale.id %></td>
+          <td><strong><%= sale.product_name %></strong></td>
+          <td><%= sale.quantity %> u.</td>
+          <td>
+            <span class="fb-badge success">Bs. <%= Number(sale.total).toFixed(2) %></span>
+          </td>
+          <td class="muted"><%= sale.seller_name || sale.seller_email %></td>
+          <td class="muted fb-text-sm">
+            <%= new Date(sale.created_at).toLocaleDateString('es-BO', { day:'2-digit', month:'short', year:'numeric' }) %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+    <div class="fb-empty">
+      <i class="ti ti-receipt-off" aria-hidden="true"></i>
+      <p>Aún no hay ventas registradas.</p>
+    </div>
+    <% } %>
+  </div>
+
+</div>

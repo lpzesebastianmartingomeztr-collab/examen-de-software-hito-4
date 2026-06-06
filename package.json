@@ -1,0 +1,25 @@
+{
+  "name": "farmabol",
+  "version": "1.0.0",
+  "description": "Sistema de Control de Inventarios y Ventas - Farmacias Bolivianas Unidas (FARMABOL)",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js",
+    "lint": "eslint src/ --ext .js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-ejs-layouts": "^2.5.1",
+    "express-session": "^1.18.1",
+    "morgan": "^1.10.0",
+    "sql.js": "^1.11.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.1"
+  }
+}
